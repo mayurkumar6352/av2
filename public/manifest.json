@@ -1,0 +1,20 @@
+{
+  "name": "AutoVault – Premium Car Explorer",
+  "short_name": "AutoVault",
+  "description": "Browse 200,000+ cars. Compare specs. Save favourites offline.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#ff4400",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Browse Cars",   "url": "/",         "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Saved",         "url": "/favorites", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Compare",       "url": "/compare",   "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "categories": ["lifestyle", "shopping"]
+}

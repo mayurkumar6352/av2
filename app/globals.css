@@ -1,0 +1,184 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400&family=Bebas+Neue&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Design tokens ─────────────────────────────────────────────────────────── */
+:root {
+  --font-display: 'Bebas Neue', 'Archivo', sans-serif;
+  --font-body:    'Archivo', system-ui, sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+
+  /* Light */
+  --canvas:       220 14% 96%;
+  --surface:      0 0% 100%;
+  --overlay:      220 12% 94%;
+  --accent:       14 100% 53%;       /* Warm automotive red-orange */
+  --accent-fg:    0 0% 100%;
+  --ink:          220 20% 8%;
+  --ink-2:        220 10% 32%;
+  --ink-3:        220 8% 56%;
+  --line:         220 12% 88%;
+  --line-2:       220 12% 78%;
+  --shadow-color: 220 30% 8%;
+}
+
+.dark {
+  --canvas:       220 18% 7%;
+  --surface:      220 16% 10%;
+  --overlay:      220 14% 14%;
+  --accent:       14 100% 56%;
+  --accent-fg:    0 0% 100%;
+  --ink:          220 10% 96%;
+  --ink-2:        220 8% 70%;
+  --ink-3:        220 6% 46%;
+  --line:         220 12% 18%;
+  --line-2:       220 12% 24%;
+  --shadow-color: 0 0% 0%;
+}
+
+/* ── Base ───────────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-body);
+  background: hsl(var(--canvas));
+  color: hsl(var(--ink));
+  transition: background-color 0.25s ease, color 0.25s ease;
+  overflow-x: hidden;
+}
+
+/* ── Selection ──────────────────────────────────────────────────────────────── */
+::selection {
+  background: hsl(var(--accent) / 0.18);
+  color: hsl(var(--ink));
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: hsl(var(--line-2)); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--ink-3)); }
+
+/* ── Focus ──────────────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid hsl(var(--accent));
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── Skeleton shimmer ───────────────────────────────────────────────────────── */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--overlay)) 25%,
+    hsl(var(--line)) 50%,
+    hsl(var(--overlay)) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+/* ── Display font utility ────────────────────────────────────────────────────── */
+.font-display { font-family: var(--font-display); letter-spacing: 0.02em; }
+.font-mono    { font-family: var(--font-mono); }
+
+/* ── Gradient text ──────────────────────────────────────────────────────────── */
+.text-gradient {
+  background: linear-gradient(135deg, hsl(var(--accent)), hsl(14 100% 70%));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Car card hover ─────────────────────────────────────────────────────────── */
+.car-card-hover {
+  transition: transform 0.3s cubic-bezier(0.34, 1.2, 0.64, 1),
+              box-shadow 0.3s ease;
+}
+.car-card-hover:hover {
+  transform: translateY(-5px);
+}
+
+/* ── Image zoom ─────────────────────────────────────────────────────────────── */
+.img-zoom {
+  transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.group:hover .img-zoom { transform: scale(1.06); }
+
+/* ── Input base ─────────────────────────────────────────────────────────────── */
+.input-base {
+  background: hsl(var(--surface));
+  border: 1px solid hsl(var(--line));
+  color: hsl(var(--ink));
+  border-radius: 12px;
+  font-family: var(--font-body);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.input-base:focus {
+  outline: none;
+  border-color: hsl(var(--accent));
+  box-shadow: 0 0 0 3px hsl(var(--accent) / 0.12);
+}
+.input-base::placeholder { color: hsl(var(--ink-3)); }
+
+/* ── Button ─────────────────────────────────────────────────────────────────── */
+.btn-primary {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-fg));
+  font-family: var(--font-body);
+  font-weight: 600;
+  border-radius: 12px;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.btn-primary:hover  { opacity: 0.92; }
+.btn-primary:active { transform: scale(0.98); }
+
+/* ── Range slider ───────────────────────────────────────────────────────────── */
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: hsl(var(--line));
+  outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: hsl(var(--accent));
+  cursor: pointer;
+  border: 2.5px solid hsl(var(--surface));
+  box-shadow: 0 1px 4px hsl(var(--shadow-color) / 0.25);
+  transition: transform 0.15s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+/* ── Grid layout ────────────────────────────────────────────────────────────── */
+.cars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+@media (min-width: 1280px) {
+  .cars-grid { grid-template-columns: repeat(4, 1fr); }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .cars-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .cars-grid { grid-template-columns: repeat(2, 1fr); }
+}

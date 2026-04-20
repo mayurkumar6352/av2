@@ -1,0 +1,76 @@
+-- ============================================================
+-- AutoVault — Scaling to 200,000+ Cars
+-- ============================================================
+-- This file explains the full data pipeline for bulk import.
+
+-- ─── OPTION A: Import from CSV ────────────────────────────────────────────────
+--
+-- 1. Prepare your CSV with columns matching the cars table.
+--    Example: data/cars_bulk.csv
+--    slug,brand_slug,name,model,variant,year,body_style,hp,fuel_type,price_usd_min,price_usd_max,image_url
+--    toyota-corolla-2023-le,toyota,Corolla LE 2023,Corolla,LE,2023,Sedan,139,Petrol,21550,25000,...
+--
+-- 2. In Supabase Dashboard → Table Editor → cars → Import CSV
+--    OR use the Supabase CLI:
+--    psql $DATABASE_URL -c "\copy cars FROM 'cars_bulk.csv' CSV HEADER"
+--
+-- 3. After import, refresh the materialized view:
+--    select refresh_cars_view();
+
+-- ─── OPTION B: Use a Car Data API → Supabase ─────────────────────────────────
+--
+-- Free/affordable APIs:
+--   - api.api-ninjas.com/v1/cars        (free tier, 10k/month)
+--   - vpic.nhtsa.dot.gov/api            (US Gov, unlimited, free)
+--   - carapi.app                        (paid, 250k+ cars)
+--   - marketcheck.com API               (paid, US listings)
+--
+-- Script flow (Node.js / Python):
+--   1. Fetch page of cars from API
+--   2. Normalize to our schema
+--   3. Upsert to Supabase in batches of 500
+--   4. Repeat for all pages
+--   5. Run refresh_cars_view() when done
+
+-- ─── OPTION C: NHTSA Free Vehicle Database ───────────────────────────────────
+-- The US NHTSA provides a completely free, unlimited vehicle API:
+-- https://vpic.nhtsa.dot.gov/api/
+--
+-- Get all makes: GET /api/vehicles/getallmakes?format=json
+-- Get models:   GET /api/vehicles/GetModelsForMakeYear/make/{make}/modelyear/{year}?format=json
+--
+-- This gives you ~200,000+ vehicle records for free.
+
+-- ─── BULK IMPORT PERFORMANCE TIPS ────────────────────────────────────────────
+--
+-- 1. Disable the auto-refresh trigger during bulk import:
+--    DROP TRIGGER IF EXISTS refresh_on_car_change ON cars;
+--
+-- 2. Temporarily disable indexes:
+--    UPDATE pg_index SET indisready = false WHERE indrelid = 'cars_view'::regclass;
+--
+-- 3. Use COPY instead of INSERT (10-50x faster):
+--    psql $DATABASE_URL -c "\copy cars FROM 'bulk.csv' CSV HEADER"
+--
+-- 4. Re-enable indexes and refresh view when done:
+--    REINDEX TABLE cars;
+--    SELECT refresh_cars_view();
+--
+-- 5. For ongoing sync, use Supabase Edge Functions (cron):
+--    supabase functions deploy sync-cars --schedule "0 2 * * *"
+
+-- ─── DEDUPLICATION ───────────────────────────────────────────────────────────
+-- The UNIQUE constraint on cars.slug prevents duplicate inserts.
+-- Slugs should be: {brand}-{model}-{year}-{variant}
+-- Example: toyota-camry-2024-xse-v6
+-- Use ON CONFLICT (slug) DO UPDATE to upsert safely.
+
+-- ─── PAGINATION PERFORMANCE AT SCALE ─────────────────────────────────────────
+-- For 200k rows, offset pagination degrades. Use keyset pagination:
+--
+-- Instead of: SELECT * FROM cars_view ORDER BY id LIMIT 24 OFFSET 4800
+-- Use:        SELECT * FROM cars_view WHERE id > $last_id ORDER BY id LIMIT 24
+--
+-- Our API route uses Supabase's .range(from, to) which uses OFFSET internally.
+-- For production at 200k+, switch to cursor-based pagination by adding:
+--   ?cursor={last_id} param to API routes.
